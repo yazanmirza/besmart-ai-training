@@ -1,0 +1,103 @@
+{
+  "name": "google sheets workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w",
+          "mode": "list",
+          "cachedResultName": "n8n customers ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "03a06227-2d0b-4d52-a662-ef7820ada85d",
+      "name": "Google Sheets Trigger1",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "h4OjMKxXPfWeTKfr",
+          "name": "Google Sheets Trigger OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BF3FACAM8",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "=There is new customer \n\nName: {{ $json.Name }}\nEmail: {{ $json.Email }}\nStatus: {{ $json.Status }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a0972a54-5c2e-47b7-a69d-ce458fd02b42",
+      "name": "Send a message",
+      "webhookId": "ce2d8fa3-9cc9-4818-8911-61a1f82b1092",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "7xbvYVZk2MAo1C83",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6e19d262-8352-4a1d-a892-9291841da79f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91c00d8cd9b1c3b30d3d07daa3d235b711ef3ae30b3d17e32ddf874ec6a98877"
+  },
+  "nodeGroups": [],
+  "id": "e1W7JHJ3JHWA0LKS",
+  "tags": []
+}
