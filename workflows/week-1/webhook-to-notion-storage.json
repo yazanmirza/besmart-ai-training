@@ -1,0 +1,146 @@
+{
+  "name": "Webhook to Notion Storage",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook-to-notion-storage",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d57b2680-62e9-418e-8389-a094b408b445",
+      "name": "Webhook",
+      "webhookId": "241d7c9e-a730-43c9-a44c-790e0a4f51fb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e0796a67-b887-4c82-8a0f-3f0da55ea5e5",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "49c472c8-acec-428a-b623-763813c4fd17",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "0a9d68ba-de82-4cda-9875-6884caacf0d5",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "d8c4fd59-022b-4f9c-9958-a44109e98712",
+              "name": "createdAt",
+              "value": "={{ $json.body.createdAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "601b8cf4-0518-4256-a63a-919d801c2e6f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "393f7c11-d394-8021-a275-d588ac071243",
+          "mode": "list",
+          "cachedResultName": "Week 1 - 02 - Webhook to Notion Storage",
+          "cachedResultUrl": "https://app.notion.com/p/393f7c11d3948021a275d588ac071243"
+        },
+        "title": "={{ $json.name }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Email|email",
+              "emailValue": "={{ $json.email }}"
+            },
+            {
+              "key": "Message |rich_text",
+              "textContent": "={{ $json.message }}"
+            },
+            {
+              "key": "Created At|date",
+              "includeTime": false,
+              "date": "={{ $json.createdAt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        0
+      ],
+      "id": "fe226555-7dc0-4db6-b7e4-de306578f0fa",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "Mz3pJOogBFbP2fkM",
+          "name": "Notion account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "28312243-6639-4165-9243-32fcacc9eda5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91c00d8cd9b1c3b30d3d07daa3d235b711ef3ae30b3d17e32ddf874ec6a98877"
+  },
+  "nodeGroups": [],
+  "id": "772rwImQC6RCzqIt",
+  "tags": []
+}
