@@ -1,0 +1,145 @@
+{
+  "name": "Daily Cron to Email Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 19
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5491e54-b9ce-4e8b-8a96-e50880c42a7a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w",
+          "mode": "list",
+          "cachedResultName": "n8n customers ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Cy4WGP0UgjiZglFSRWJGhuehoaZQv8r_ArKqzoSfv6w/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "79625596-46df-48a1-8dad-7ac9d5b17c53",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ae5RH4nkgOWNgljs",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nconst totalRecords = rows.length;\n\nconst activeRecords = rows.filter((item) => {\n  const status = String(item.json.Status || '').trim().toLowerCase();\n  return status === 'active';\n}).length;\n\nconst inactiveRecords = rows.filter((item) => {\n  const status = String(item.json.Status || '').trim().toLowerCase();\n  return status !== 'active';\n}).length;\n\nconst summary = `Daily Customer Summary\n\nTotal records: ${totalRecords}\nActive customers: ${activeRecords}\nInactive customers: ${inactiveRecords}`;\n\nreturn [\n  {\n    json: {\n      totalRecords,\n      activeRecords,\n      inactiveRecords,\n      summary,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "646f1118-70db-45fa-abf6-cbc321d653c5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "yazan.mirzaa@gmail.com",
+        "subject": "Daily Customer Summary",
+        "emailType": "text",
+        "message": "={{ $json.summary }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "166b7de1-6e4b-4c06-b383-0bdabf08cefb",
+      "name": "Send a message",
+      "webhookId": "c03d6aa9-6fcc-4774-a6a6-d15c80eb2d69",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "54891843-26f8-498e-b793-9b45927902b4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91c00d8cd9b1c3b30d3d07daa3d235b711ef3ae30b3d17e32ddf874ec6a98877"
+  },
+  "nodeGroups": [],
+  "id": "9kjTDqod6GhyAYgQ",
+  "tags": []
+}
