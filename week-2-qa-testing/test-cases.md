@@ -6,7 +6,7 @@
 * URL: https://quickwave-production-staging.up.railway.app/
 * Browser: Google Chrome
 * OS: Windows
-* Tester: Smart Sphere
+* Tester: Yazan Mirza
 * Test Type: Smoke Testing
 * Status: Completed
 
