@@ -1,4 +1,4 @@
- BeSmart AI Automation Training
+# BeSmart AI Automation Training
 
 This repository contains the projects completed during the BeSmart AI Automation Training Program.
 
