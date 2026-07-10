@@ -1,0 +1,476 @@
+{
+  "name": "AI Email Classifier",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an email classification assistant.\n\nClassify this email into exactly one category:\n- Sales\n- Support\n- Complaint\n- Partnership\n- Other\n\nAlso determine priority:\n- Low\n- Medium\n- High\n\nReturn ONLY valid JSON.\n\nEmail information:\n\nFrom:\n{{$json.From}}\n\nSubject:\n{{$json.Subject}}\n\nContent:\n{{$json.snippet}}\n\nReturn:\n{\n\"category\":\"\",\n\"priority\":\"\",\n\"summary\":\"\",\n\"reason\":\"\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        496,
+        0
+      ],
+      "id": "e9381dc2-30ab-4cbd-a0a0-f37592cc4980",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.category}}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7d658f1e-355a-42aa-9706-e1f114ded535"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1f29ed3f-c62a-401c-831b-7164271a6296",
+                    "leftValue": "={{$json.category}}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sales"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6a9b6c44-f91f-4d8f-81d0-417e5343fc65",
+                    "leftValue": "={{$json.category}}",
+                    "rightValue": "Complaint",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Complaint"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5174cc8c-290f-42b1-b27c-4b2c66e900fe",
+                    "leftValue": "={{$json.category}}",
+                    "rightValue": "Partnership",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Partnership"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c522cacd-6aff-48df-9c99-1f2b36779cb1",
+                    "leftValue": "={{$json.category}}",
+                    "rightValue": "Other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Other"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        -48
+      ],
+      "id": "babe9712-89e3-4d4b-8eb1-bf576d77910e",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        208
+      ],
+      "id": "fd468726-44fe-456f-8a49-779b696ab98f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Fq9jyeAaUVWwaDi9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponse = $input.first().json.output;\n\n// Remove markdown if AI adds it\nconst cleanJson = aiResponse\n  .replace(/```json/g, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\nlet data;\n\ntry {\n  data = JSON.parse(cleanJson);\n} catch (error) {\n  data = {\n    category: \"Other\",\n    priority: \"Low\",\n    summary: aiResponse,\n    reason: \"AI did not return valid JSON\"\n  };\n}\n\n// Keep Gmail message ID for labeling\nreturn [\n  {\n    json: {\n      ...data,\n      messageId: $input.first().json.id\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        0
+      ],
+      "id": "e87cc552-2278-4593-835c-821097a6e902",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "616f5ff5-d52d-4b53-8f94-8d1c360e7192",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{$node[\"Gmail Trigger\"].json.id}}",
+        "labelIds": [
+          "Label_2274657330507985100"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        -320
+      ],
+      "id": "04a19d24-d8b5-4c9f-9967-d1756eb7c491",
+      "name": "Support",
+      "webhookId": "ecf3915a-d5b8-4bc7-9ed3-883950fea4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{$node[\"Gmail Trigger\"].json.id}}",
+        "labelIds": [
+          "Label_9004062264851521646"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        -160
+      ],
+      "id": "e2aea97b-b047-4f4a-a4cc-9122221ffe38",
+      "name": "Sales",
+      "webhookId": "ecf3915a-d5b8-4bc7-9ed3-883950fea4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{$node[\"Gmail Trigger\"].json.id}}",
+        "labelIds": [
+          "Label_5554554529268664589"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "f2429da3-969b-45ff-811d-3f055184333f",
+      "name": "Compliant",
+      "webhookId": "ecf3915a-d5b8-4bc7-9ed3-883950fea4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{$node[\"Gmail Trigger\"].json.id}}",
+        "labelIds": [
+          "Label_1399202746561946548"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        160
+      ],
+      "id": "929447df-5166-4860-adaf-11f552a204de",
+      "name": "Partnership",
+      "webhookId": "ecf3915a-d5b8-4bc7-9ed3-883950fea4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{$node[\"Gmail Trigger\"].json.id}}",
+        "labelIds": [
+          "Label_4898382720283112476"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        320
+      ],
+      "id": "f06cd6b0-3b87-42d5-9551-831853370614",
+      "name": "Other",
+      "webhookId": "ecf3915a-d5b8-4bc7-9ed3-883950fea4a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RfiRMee2sLaPNP3",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "19f49998711f97fa",
+          "threadId": "19f49998711f97fa",
+          "snippet": "I want to know your product prices.",
+          "payload": {
+            "mimeType": "multipart/alternative"
+          },
+          "sizeEstimate": 7031,
+          "historyId": "32414",
+          "internalDate": "1783646214000",
+          "labels": [
+            {
+              "id": "INBOX",
+              "name": "INBOX"
+            },
+            {
+              "id": "CATEGORY_PERSONAL",
+              "name": "CATEGORY_PERSONAL"
+            },
+            {
+              "id": "UNREAD",
+              "name": "UNREAD"
+            }
+          ],
+          "From": "yazan <yazontalat@gmail.com>",
+          "Subject": "Pricing inquiry",
+          "To": "yazan.mirzaa@gmail.com"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compliant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Partnership",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "7ce79afa-ef7a-456a-b6e7-4b20aa964e58",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91c00d8cd9b1c3b30d3d07daa3d235b711ef3ae30b3d17e32ddf874ec6a98877"
+  },
+  "nodeGroups": [],
+  "id": "uUSQCmB95WfyEc5b",
+  "tags": []
+}
