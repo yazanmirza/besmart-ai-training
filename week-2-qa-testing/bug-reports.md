@@ -36,6 +36,9 @@ The system should send a verification email successfully and allow the user to c
 An error message appears:
 "Failed to send verification email. Please try again."
 
+Evidence:
+![BUG-001](screenshots/BUG-001.png)
+
 ---
 
 ## BUG-002: Unable to scroll down on mobile view
